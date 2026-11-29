@@ -16,25 +16,74 @@ if(!workouts){
  persistWorkouts();
 }
 function vTrain(){
- var d=workouts[S.day], date=dateOf(S.day).toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+ var d=workouts[S.day], selected=dateOf(S.day);
+ var date=selected.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"})+" "+selected.getFullYear();
+ date=date.charAt(0).toUpperCase()+date.slice(1);
  var header='<h1>Тренировки</h1>'+cal()+'<div class="card"><h2>'+date+'</h2>';
- if(!d)return header+'<p class="mute">На этот день тренировки пока нет.</p><div id="new-workout"><label>Название тренировки<input name="title" maxlength="100" placeholder="Например, тренировка ног"></label><button type="button" id="create-workout" class="btn">Создать тренировку</button></div></div>';
+ if(!d)return header+'<p class="mute">На этот день тренировки пока нет.</p><div id="new-workout"><input name="title" maxlength="100" aria-label="Название тренировки" placeholder="Название тренировки"><button type="button" id="create-workout" class="btn">Создать тренировку</button></div></div>';
  var items=d.ex.map(function(e,i){
   var completed=S.done[S.day+i]||0;
   return '<div class="exercise-row"><div class="exercise-line"><div class="exercise-track"><button class="ex" data-ex="'+i+'"><span class="n">'+(i+1)+'</span><span style="flex:1"><b>'+esc(e.n)+'</b><br><span class="mute">'+sumr(e)+'</span></span><span>'+(completed>=e.sets&&e.sets?'✓ ':'')+completed+'/'+e.sets+'</span></button><button type="button" class="exercise-remove">Удалить</button></div></div></div>';
  }).join("");
  var status=S.hist[S.day],future=S.day>dk(new Date());
  var controls=future?'': '<div class="seg"><button class="btn '+(status===1?'ok':'ghost')+'" data-status="done">Выполнена'+(status===1?' ✓':'')+'</button><button class="btn '+(status==="m"?'bad':'ghost')+'" data-status="miss">Пропущена'+(status==="m"?' ✓':'')+'</button></div>';
- return header+'<h3>'+esc(d.title)+'</h3><details id="workout-plan"'+((S.wopen[S.day] ?? !items)?' open':'')+'><summary>План тренировки · '+d.ex.length+' '+pl(d.ex.length,"упражнение","упражнения","упражнений")+'</summary>'+(items?'<p class="mute"><span class="swipe-hint">Смахните упражнение влево для удаления. </span>'+(d.ex.length>1?'Чтобы изменить порядок, удерживайте упражнение и перетащите его.':'')+'</p>':'')+items+
+ return header+'<p class="workout-name">Тренировка: '+esc(d.title)+'</p><details id="workout-plan"'+((S.wopen[S.day] ?? !items)?' open':'')+'><summary>План тренировки · '+d.ex.length+' '+pl(d.ex.length,"упражнение","упражнения","упражнений")+'</summary>'+(items?'<p class="mute"><span class="swipe-hint">Смахните упражнение влево для удаления. </span>'+(d.ex.length>1?'Чтобы изменить порядок, удерживайте упражнение и перетащите его.':'')+'</p>':'')+items+
  '<details'+(d.ex.length?'':' open')+'><summary>Добавить упражнение</summary><form id="new-ex"><label>Название упражнения<input name="exercise" required maxlength="100"></label><label>Количество подходов<input name="count" type="number" min="1" max="100" value="3" required></label><label>Вес, кг (0 — свой вес)<input name="kg" type="number" min="0" step="any" value="0" required></label><label>Повторений в подходе<input name="reps" type="number" min="1" value="10" required></label><button class="btn" type="button" id="add-exercise">Добавить в тренировку</button></form></details></details>'+controls+'<button class="btn ghost" id="delete-workout" type="button">Удалить тренировку</button><div id="delete-question" hidden><p>Удалить тренировку «'+esc(d.title)+'» за '+fmt(dateOf(S.day))+' вместе с упражнениями?</p><div class="seg"><button type="button" class="btn ghost" id="cancel-delete">Отмена</button><button type="button" class="btn bad" id="confirm-delete">Удалить</button></div></div></div>';
 }
 function bindTrain(){
  function selectDate(key){S.day=key;render()}
  document.querySelectorAll("[data-date]").forEach(function(b){b.onclick=function(){selectDate(b.dataset.date)}});
- $("#pick-date").onchange=function(){if(this.value&&this.validity.valid)selectDate(this.value)};
- document.querySelectorAll("[data-month]").forEach(function(b){b.onclick=function(){
-  var date=dateOf(S.day);date.setDate(1);date.setMonth(date.getMonth()+Number(b.dataset.month));selectDate(dk(date));
- }});
+ $("#cal-toggle").onclick=function(){calendarExpanded=!calendarExpanded;render();$("#cal-toggle").focus()};
+ var periodToggle=$("#cal-period-toggle"),periodForm=$("#cal-period-form");
+ periodToggle.onclick=function(){
+  periodForm.hidden=!periodForm.hidden;
+  periodToggle.setAttribute("aria-expanded",String(!periodForm.hidden));
+  if(!periodForm.hidden)periodForm.elements.month.focus();
+ };
+ periodForm.onkeydown=function(event){
+  if(event.key==="Escape"){periodToggle.click();periodToggle.focus()}
+ };
+ periodForm.onsubmit=function(event){
+  event.preventDefault();
+  if(!periodForm.reportValidity())return;
+  var year=periodForm.elements.year.valueAsNumber,month=Number(periodForm.elements.month.value);
+  var day=Math.min(dateOf(S.day).getDate(),new Date(year,month+1,0).getDate());
+  selectDate(dk(new Date(year,month,day)));
+  $("#cal-period-toggle").focus();
+ };
+ function changePeriod(step){
+  var date=dateOf(S.day);
+  if(calendarExpanded){date.setDate(1);date.setMonth(date.getMonth()+step)}
+  else date.setDate(date.getDate()+7*step);
+  selectDate(dk(date));
+ }
+ document.querySelectorAll("[data-period]").forEach(function(b){b.onclick=function(){changePeriod(Number(b.dataset.period))}});
+ function bindCalendarSwipe(area,advance){
+  var start=null;
+  area.addEventListener("touchstart",function(event){
+   start=event.touches.length===1?event.touches[0]:null;
+  },{passive:true});
+  area.addEventListener("touchcancel",function(){start=null});
+  area.addEventListener("touchend",function(event){
+   if(!start)return;
+   var end=event.changedTouches[0],dx=end.clientX-start.clientX,dy=end.clientY-start.clientY;
+   start=null;
+   if(event.touches.length||Math.abs(dx)<36||Math.abs(dx)<1.5*Math.abs(dy))return;
+   event.preventDefault();
+   advance(dx<0?1:-1);
+  },{passive:false});
+ }
+ bindCalendarSwipe($("#cal-days"),changePeriod);
+ var monthField=periodForm.elements.month,yearField=periodForm.elements.year;
+ function shiftPicker(step,byMonth){
+  var year=yearField.validity.valid?yearField.valueAsNumber:dateOf(S.day).getFullYear();
+  var date=new Date(year+(byMonth?0:step),Number(monthField.value)+(byMonth?step:0),1);
+  if(date.getFullYear()<Number(yearField.min)||date.getFullYear()>Number(yearField.max))return;
+  yearField.value=date.getFullYear();
+  monthField.value=date.getMonth();
+ }
+ bindCalendarSwipe(monthField.closest("label"),function(step){shiftPicker(step,true)});
+ bindCalendarSwipe(yearField.closest("label"),function(step){shiftPicker(step,false)});
  var d=workouts[S.day];
  if(!d){
   var titleInput=$("#new-workout input");

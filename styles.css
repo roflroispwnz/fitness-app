@@ -71,16 +71,7 @@ input{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--card);bo
 .cm{display:flex;gap:8px}
 .cm .av{width:28px;height:28px;font-size:11px}
 .btn:disabled{opacity:.6;cursor:default}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin-top:10px}
-.cal span{font-size:11px;color:var(--mute)}
-.cd{display:grid;place-items:center;aspect-ratio:1;border-radius:10px;font-weight:600}
-.cd.on{background:var(--ok);color:var(--on)}
-.cd.pl{background:var(--brand);color:var(--on)}
-.cd.ms{border:2px solid var(--bad);color:var(--bad)}
-.cd.td{outline:2px solid var(--ink);outline-offset:1px}
-.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin-top:10px}
-.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.dot.pl{background:var(--brand)}.dot.on{background:var(--ok)}.dot.ms{border:2px solid var(--bad)}.tag.st-ms{color:var(--bad)}.tag.st-on{color:var(--ok)}
+.tag.st-ms{color:var(--bad)}.tag.st-on{color:var(--ok)}
 .seg{display:flex;gap:8px}
 .seg .btn{flex:1;padding:11px 8px;font-size:14px;border:1px solid transparent}
 .seg .btn.ghost{border-color:var(--line)}
@@ -119,12 +110,14 @@ input{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--card);bo
 .timer-actions .btn{flex:1 1 auto}
 .rings b{--accent:var(--brand);--fill:100%;display:grid;place-items:center;aspect-ratio:1;width:min(100%,88px);margin:0 auto 6px;border-radius:50%;color:var(--ink);font-size:clamp(1rem,5vw,1.35rem);font-variant-numeric:tabular-nums;background:radial-gradient(closest-side,var(--card) 86%,transparent 89%),conic-gradient(var(--accent) var(--fill),var(--line) 0)}
 #done-value{--accent:var(--ok)}
-#workout-plan summary{cursor:pointer;padding:12px 0;font-weight:700}
+.workout-name,#workout-plan summary{font-weight:700}
+#workout-plan summary{cursor:pointer;padding:12px 0}
+.workout-name{margin:4px 0 2px;overflow-wrap:anywhere}
+#workout-plan>summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:4px 0}
+#workout-plan+#delete-workout,#workout-plan+.seg{margin-top:2px}
 #new-ex,#new-workout{display:grid;gap:10px;margin:12px 0}
 #new-ex label,#new-workout label{display:grid;gap:4px}
 #delete-workout,.seg{margin-top:12px}
-button.cd{font:inherit;color:inherit;background:transparent;border:1px solid transparent;cursor:pointer}
-button.cd.on{background:var(--ok);color:var(--on)}button.cd.pl{background:var(--brand);color:var(--on)}button.cd.ms{border-color:var(--bad);color:var(--bad)}
 .exercise-row{margin-bottom:10px}
 .exercise-row.lifted{position:relative;z-index:5;filter:drop-shadow(0 8px 12px #14102755);pointer-events:none}
 .exercise-row.drop-before,.exercise-row.drop-after{position:relative}
@@ -241,9 +234,28 @@ h2{font-size:18px;letter-spacing:-.01em}
 input,#set-form input,#set-form select{border-radius:16px;padding:13px 14px;border:1px solid var(--line)}
 input:focus{border-color:var(--brand);outline:3px solid color-mix(in srgb,var(--brand) 25%,transparent);outline-offset:0}
 /* calendar */
-.cd{border-radius:14px}.cd.on{background:var(--ok);color:#fff}
-.cd.pl,button.cd.pl{background:var(--grad);color:#fff}
-.cd.td{outline:2px solid var(--brand);outline-offset:2px}
+.cal-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#cal-period-toggle{background:transparent;border:0;color:var(--ink);font:inherit;font-size:15px;font-weight:700;text-transform:capitalize;padding:8px 2px;cursor:pointer}
+#cal-period-toggle::after{content:"";display:inline-block;width:6px;height:6px;margin:0 0 3px 8px;border:solid var(--mute);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+#cal-period-toggle[aria-expanded="true"]::after{transform:rotate(225deg);vertical-align:-3px}
+#cal-period-form:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(68px,.65fr) auto;align-items:end;gap:6px;margin:8px 0}
+#cal-period-form label{display:grid;gap:4px;margin:0;font-size:12px;color:var(--mute)}
+#cal-period-form :is(input,select){width:100%;min-width:0;height:40px;padding:0 6px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px}
+#cal-period-form .chip{height:40px}
+.cal-toolbar .chip{display:grid;place-items:center;min-width:34px;height:36px;padding:0;font-size:21px}
+.cal-arrows{display:flex;gap:4px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;margin-top:10px}
+.workout-calendar .cal,#cal-period-form label{touch-action:pan-y pinch-zoom}
+.workout-calendar .cal{user-select:none}
+.cal-day{font:inherit;color:var(--ink);background:var(--bg);border:1px solid transparent;border-radius:14px;display:grid;place-items:center;gap:3px;padding:7px 0 5px;min-height:42px;cursor:pointer}
+.cal-day small,.cal-weekday{font-size:11px;color:var(--mute)}
+.cal-day[aria-pressed="true"]{background:var(--grad);color:white}
+.cal-day[aria-pressed="true"] small{color:inherit}
+.cal-dot{display:inline-block;width:6px;height:6px;border-radius:50%}
+.cal-dot.planned{background:#428cff}.cal-dot.missed{background:var(--bad)}.cal-dot.done{background:var(--ok)}
+.cal-day[aria-pressed="true"] .cal-dot:is(.done,.missed,.planned){box-shadow:0 0 0 1px #fff}
+.cal-legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px}
+.cal-legend .cal-dot{margin-right:5px}
 /* food, feed, avatars */
 .meal{padding:12px 0}
 .av{border:2px solid var(--card);box-shadow:0 0 0 2px var(--brand)}

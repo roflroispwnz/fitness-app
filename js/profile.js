@@ -1,15 +1,36 @@
 /* ---------- Личный кабинет ---------- */
+var calendarExpanded=false;
 function cal(){
- var n=dateOf(S.day),tk=dk(new Date()),y=n.getFullYear(),m=n.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,dim=new Date(y,m+1,0).getDate(),c=0,cells="";
- ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].forEach(function(x){cells+='<span>'+x+'</span>'});
- for(var i=0;i<first;i++)cells+='<i></i>';
- for(var day=1;day<=dim;day++){
-  var key=dk(new Date(y,m,day)),cls="";
-  if(workouts[key]){if(S.hist[key]===1){c++;cls=" on"}else cls=S.hist[key]==="m"||key<tk?" ms":" pl"}
-  cells+='<button class="cd'+cls+(key===S.day?' td':'')+'" data-date="'+key+'" aria-label="'+fmt(dateOf(key))+'" aria-pressed="'+(key===S.day)+'">'+day+'</button>';
+ var selected=dateOf(S.day),today=dk(new Date()),start=dateOf(S.day);
+ var weekdays=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"],cells="",total=7;
+ if(calendarExpanded){
+  start.setDate(1);
+  total=new Date(start.getFullYear(),start.getMonth()+1,0).getDate();
+  cells=weekdays.map(function(day){return '<span class="cal-weekday">'+day+'</span>'}).join("");
+  cells+='<i></i>'.repeat((start.getDay()+6)%7);
+ }else{
+  start.setDate(start.getDate()-(start.getDay()+6)%7);
  }
- return '<div class="card"><div class="row"><button class="chip" data-month="-1" aria-label="Предыдущий месяц">‹</button><b>'+n.toLocaleDateString("ru-RU",{month:"long",year:"numeric"})+'</b><button class="chip" data-month="1" aria-label="Следующий месяц">›</button></div><label>Перейти к дате <input id="pick-date" type="date" min="1000-01-01" max="9999-12-31" value="'+S.day+'"></label><div class="cal">'+cells+'</div><p class="mute">Выполнено за месяц: '+c+'</p>'+
- '<p class="mute lg"><span><i class="dot pl"></i>запланирована</span><span><i class="dot on"></i>выполнена</span><span><i class="dot ms"></i>пропущена</span></p></div>';
+ for(var i=0;i<total;i++){
+  var key=dk(start),status="";
+  if(workouts[key]){
+   if(S.hist[key]===1)status="done";
+   else status=S.hist[key]==="m"||key<today?"missed":"planned";
+  }
+  var label={done:"выполнена",missed:"пропущена",planned:"запланирована"}[status];
+  cells+='<button class="cal-day" data-date="'+key+'" aria-label="'+fmt(start)+(label?', тренировка '+label:'')+'" aria-pressed="'+(key===S.day)+'"'+(key===today?' aria-current="date"':'')+'>';
+  if(!calendarExpanded)cells+='<small>'+weekdays[(start.getDay()+6)%7]+'</small>';
+  cells+='<b>'+start.getDate()+'</b><i class="cal-dot '+status+'"></i></button>';
+  start.setDate(start.getDate()+1);
+ }
+ var toggle=calendarExpanded?"Свернуть календарь":"Раскрыть календарь";
+ var monthOptions=Array.from({length:12},function(_,month){
+  var name=new Date(2000,month,1).toLocaleString("ru-RU",{month:"long"});
+  return '<option value="'+month+'"'+(month===selected.getMonth()?' selected':'')+'>'+name+'</option>';
+ }).join("");
+ var periodForm='<form id="cal-period-form" hidden><label>Месяц<select name="month">'+monthOptions+'</select></label><label>Год<input name="year" type="number" inputmode="numeric" min="1000" max="9999" required value="'+selected.getFullYear()+'"></label><button type="submit" class="chip">Перейти</button></form>';
+ return '<section class="card workout-calendar" aria-label="Календарь тренировок"><div class="cal-toolbar"><button id="cal-toggle" class="chip" aria-expanded="'+calendarExpanded+'" aria-controls="cal-days" aria-label="'+toggle+'" title="'+toggle+'"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7 3v5m10-5v5M3 11h18"/></svg></button><button type="button" id="cal-period-toggle" aria-controls="cal-period-form" aria-expanded="false" title="Выбрать месяц и год">'+selected.toLocaleDateString("ru-RU",{month:"long"})+" "+selected.getFullYear()+'</button><div class="cal-arrows"><button class="chip" data-period="-1" aria-label="'+(calendarExpanded?'Предыдущий месяц':'Предыдущая неделя')+'">‹</button><button class="chip" data-period="1" aria-label="'+(calendarExpanded?'Следующий месяц':'Следующая неделя')+'">›</button></div></div>'+periodForm+'<div id="cal-days" class="cal">'+cells+'</div>'+
+ (calendarExpanded?'<div class="cal-legend mute"><span><i class="cal-dot planned"></i>Запланирована</span><span><i class="cal-dot missed"></i>Пропущена</span><span><i class="cal-dot done"></i>Выполнена</span></div>':'')+'</section>';
 }
 var bodyProfile=load("body-profile",null);
 function recordWeight(value){
