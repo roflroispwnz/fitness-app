@@ -99,9 +99,15 @@ var muscleGroups=[
 ];
 var guideExercises=Array.from(new Map(Object.values(DAYS).flatMap(function(day){
  return day.ex.map(function(ex){return [ex.n,ex]});
-})).values()).concat(guideExtraExercises, chestExercises, backExercises, legExercises);
+})).values()).concat(guideExtraExercises, chestExercises, backExercises, legExercises, gluteExercises);
 const exerciseSearchAliases = {
  ...chestSearchAliases,
+ "Гудмонинг": "Доброе утро",
+ "Подъём таза со штангой": "Ягодичный мост со штангой на скамье",
+ "Ягодичный мостик на полу": "Ягодичный мост лёжа на полу",
+ "Зашагивания на тумбу с гантелями": "Подъёмы на платформу",
+ "Приседания со штангой с широкой постановкой ног": "Сумо присед со штангой",
+ "Воздушные приседания с отведением бедра в сторону": "Присед с отведением ноги",
  "Присед": "Приседания со штангой",
  "Разгибание ног сидя": "Разгибание ног в тренажёре сидя",
  "Тяга верхнего блока к груди": "Вертикальная тяга широким прямым хватом к груди",
