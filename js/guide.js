@@ -99,9 +99,14 @@ var muscleGroups=[
 ];
 var guideExercises=Array.from(new Map(Object.values(DAYS).flatMap(function(day){
  return day.ex.map(function(ex){return [ex.n,ex]});
-})).values()).concat(guideExtraExercises, chestExercises, backExercises, legExercises, gluteExercises);
+})).values()).concat(guideExtraExercises, chestExercises, backExercises, legExercises, gluteExercises, shoulderExercises);
 const exerciseSearchAliases = {
  ...chestSearchAliases,
+ "Подъём гантелей через стороны": "Махи гантелями в стороны стоя",
+ "Подъём гантелей перед собой": "Махи гантелями перед собой",
+ "Отведения на задние дельты лёжа": "Махи на заднюю дельту на наклонной скамье",
+ "Боковой поворот плеча внутрь стоя с резинкой": "Боковой поворот плеча вовнутрь стоя с резинкой",
+ "Отведение одной руки в сторону лёжа боком на наклонной лавке": "Отведения одной руки в сторону лёжа боком на наклонной лавке",
  "Гудмонинг": "Доброе утро",
  "Подъём таза со штангой": "Ягодичный мост со штангой на скамье",
  "Ягодичный мостик на полу": "Ягодичный мост лёжа на полу",
@@ -155,6 +160,9 @@ function exerciseGuideResults(){
   return matches && (!group || group[2].test(ex.m.toLocaleLowerCase("ru"))) &&
    (!exerciseGuide.savedOnly || savedExercises.has(ex.n)) && (!exerciseGuide.videoOnly || ex.video);
  });
+ if(group && group[0]==="shoulders"){
+  results.sort(function(a,b){return a.n.localeCompare(b.n,"ru")});
+ }
  return results.map(function(ex){
   var thumbnail=ex.thumbnail||exerciseThumbnails[ex.n];
   var preview=thumbnail?'<img class="exercise-guide-thumb" src="assets/guide/exercises/'+thumbnail+'.jpg" alt="" width="64" height="64" loading="lazy">':'<span></span>';
