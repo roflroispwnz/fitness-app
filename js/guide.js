@@ -89,13 +89,18 @@ function bindFoodGuide(){
   };
  });
 }
+var armGroups=[
+ ["biceps","Руки Бицепс",/бицепс/,"dumbbell-curl"],
+ ["triceps","Руки Трицепс",/трицепс/,"cable-pushdown"],
+ ["forearms","Предплечье",/предплеч/,"hammer-curl"]
+];
 var muscleGroups=[
  ["chest","Грудь",/грудь/],
  ["back","Спина",/спин[аы]|поясница|широчайшие|трапеции/],
  ["legs","Ноги",/ноги|квадрицепс|бедра/],
  ["glutes","Ягодичные",/ягодицы/],
  ["shoulders","Дельты",/плечи|дельты/],
- ["arms","Руки",/бицепс|трицепс|предплечья/]
+ ["arms","Руки",/бицепс|трицепс|предплеч/]
 ];
 var guideExercises=Array.from(new Map(Object.values(DAYS).flatMap(function(day){
  return day.ex.map(function(ex){return [ex.n,ex]});
@@ -149,11 +154,18 @@ Object.assign(ICON,{
 });
 function exerciseGuideResults(){
  var group=exerciseGuide.group;
- var query=exerciseGuide.query.trim().toLocaleLowerCase("ru").replace(/ё/g,"е");
- if(!group && !query && !exerciseGuide.savedOnly && !exerciseGuide.videoOnly){
-  return '<div class="exercise-muscles">'+muscleGroups.map(function(item){
-   return '<button type="button" class="muscle-tile" data-muscle="'+item[0]+'" style="background-image:linear-gradient(90deg,#082738 6%,#082738a8 38%,transparent 63%),url(assets/guide/muscles/'+item[0]+'.jpg)">'+item[1]+'</button>';
-  }).join("")+'</div>';
+ var query=exerciseGuide.query.trim().toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/^предплечье$/,"предплеч");
+ if(!query && !exerciseGuide.savedOnly && !exerciseGuide.videoOnly){
+  if(group && group[0]==="arms"){
+   return armGroups.map(function(item){
+    return '<button type="button" class="exercise-guide-row" data-muscle="'+item[0]+'"><img class="exercise-guide-thumb" src="assets/guide/exercises/'+item[3]+'.jpg" alt="" width="64" height="64"><span>'+item[1]+'</span></button>';
+   }).join("");
+  }
+  if(!group){
+   return '<div class="exercise-muscles">'+muscleGroups.map(function(item){
+    return '<button type="button" class="muscle-tile" data-muscle="'+item[0]+'" style="background-image:linear-gradient(90deg,#082738 6%,#082738a8 38%,transparent 63%),url(assets/guide/muscles/'+item[0]+'.jpg)">'+item[1]+'</button>';
+   }).join("")+'</div>';
+  }
  }
  var results=guideExercises.filter(function(ex){
   var matches=(ex.n+" "+ex.m+" "+(exerciseSearchAliases[ex.n]||"")).toLocaleLowerCase("ru").replace(/ё/g,"е").includes(query);
@@ -220,7 +232,11 @@ function bindExerciseGuide(){
  function updateResults(){results.innerHTML=exerciseGuideResults()}
  function openPage(){render();pageScroller().scrollTo(0,0)}
  $("#exercise-guide-back").onclick=function(){
-  if(exerciseGuide.group)exerciseGuide.group=null;
+  if(armGroups.includes(exerciseGuide.group)){
+   exerciseGuide.group=muscleGroups.find(function(item){return item[0]==="arms"});
+   exerciseGuide.query="";
+   exerciseGuide.savedOnly=exerciseGuide.videoOnly=false;
+  }else if(exerciseGuide.group)exerciseGuide.group=null;
   else guidePage=null;
   openPage();
  };
@@ -234,7 +250,7 @@ function bindExerciseGuide(){
  });
  results.onclick=function(event){
   var group=event.target.closest("[data-muscle]");
-  if(group){exerciseGuide.group=muscleGroups.find(function(item){return item[0]===group.dataset.muscle});openPage();return}
+  if(group){exerciseGuide.group=muscleGroups.concat(armGroups).find(function(item){return item[0]===group.dataset.muscle});openPage();return}
   var button=event.target.closest("[data-guide-exercise]");
   if(!button)return;
   exerciseGuide.scroll=pageScroller().scrollTop;
