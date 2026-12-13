@@ -90,9 +90,9 @@ function bindFoodGuide(){
  });
 }
 var armGroups=[
- ["biceps","Руки Бицепс",/бицепс/,"dumbbell-curl"],
- ["triceps","Руки Трицепс",/трицепс/,"cable-pushdown"],
- ["forearms","Предплечье",/предплеч/,"hammer-curl"]
+ ["biceps","Руки бицепс",/бицепс/],
+ ["triceps","Руки трицепс",/трицепс/],
+ ["forearms","Предплечье",/предплеч/]
 ];
 var muscleGroups=[
  ["chest","Грудь",/грудь/],
@@ -155,17 +155,11 @@ Object.assign(ICON,{
 function exerciseGuideResults(){
  var group=exerciseGuide.group;
  var query=exerciseGuide.query.trim().toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/^предплечье$/,"предплеч");
- if(!query && !exerciseGuide.savedOnly && !exerciseGuide.videoOnly){
-  if(group && group[0]==="arms"){
-   return armGroups.map(function(item){
-    return '<button type="button" class="exercise-guide-row" data-muscle="'+item[0]+'"><img class="exercise-guide-thumb" src="assets/guide/exercises/'+item[3]+'.jpg" alt="" width="64" height="64"><span>'+item[1]+'</span></button>';
-   }).join("");
-  }
-  if(!group){
-   return '<div class="exercise-muscles">'+muscleGroups.map(function(item){
-    return '<button type="button" class="muscle-tile" data-muscle="'+item[0]+'" style="background-image:linear-gradient(90deg,#082738 6%,#082738a8 38%,transparent 63%),url(assets/guide/muscles/'+item[0]+'.jpg)">'+item[1]+'</button>';
-   }).join("")+'</div>';
-  }
+ if((!group || group[0]==="arms") && !query && !exerciseGuide.savedOnly && !exerciseGuide.videoOnly){
+  var groups=group ? armGroups : muscleGroups;
+  return '<div class="exercise-muscles">'+groups.map(function(item){
+   return '<button type="button" class="muscle-tile" data-muscle="'+item[0]+'" style="background-image:linear-gradient(90deg,#082738 6%,#082738a8 38%,transparent 63%),url(assets/guide/muscles/'+item[0]+'.jpg)">'+item[1]+'</button>';
+  }).join("")+'</div>';
  }
  var results=guideExercises.filter(function(ex){
   var matches=(ex.n+" "+ex.m+" "+(exerciseSearchAliases[ex.n]||"")).toLocaleLowerCase("ru").replace(/ё/g,"е").includes(query);
