@@ -104,8 +104,10 @@ var muscleGroups=[
 ];
 var guideExercises=Array.from(new Map(Object.values(DAYS).flatMap(function(day){
  return day.ex.map(function(ex){return [ex.n,ex]});
-})).values()).concat(guideExtraExercises, chestExercises, backExercises, legExercises, gluteExercises, shoulderExercises, bicepsExercises);
+})).values()).concat(guideExtraExercises, chestExercises, backExercises, legExercises, gluteExercises, shoulderExercises, bicepsExercises, tricepsExercises);
 const exerciseSearchAliases = {
+ "Разгибание рук V-образной рукояткой":"Разгибание рук в блоке с V-рукоятью",
+ "Разгибание рук с гантелью из-за головы":"Разгибание рук из-за головы с гантелью стоя",
  "Молоты": "Сгибание рук с гантелями хватом «молот»",
  "Сгибание рук на нижнем блоке": "Сгибание рук в блоке",
  ...chestSearchAliases,
@@ -171,7 +173,7 @@ function exerciseGuideResults(){
   return matches && (!group || group[2].test(ex.m.toLocaleLowerCase("ru"))) &&
    (!exerciseGuide.savedOnly || savedExercises.has(ex.n)) && (!exerciseGuide.videoOnly || ex.video);
  });
- if(group && (group[0]==="shoulders" || group[0]==="biceps")){
+ if(group && ["shoulders","biceps","triceps"].includes(group[0])){
   results.sort(function(a,b){return a.n.localeCompare(b.n,"ru")});
  }
  return results.map(function(ex){
@@ -182,13 +184,15 @@ function exerciseGuideResults(){
 }
 function vExerciseDetail(ex){
  var id=exerciseThumbnails[ex.n], instruction=ex.instructions||exerciseInstructions[id];
- var photo=ex.thumbnail?'<div class="exercise-demo"><img src="assets/guide/exercises/'+ex.thumbnail+'.jpg" alt="Положение тела при выполнении: '+esc(ex.n)+'" width="480" height="480"></div>':'';
+ var thumbnail=ex.thumbnail||id;
+ var showDemo=id && (ex.video || !["hammer-curl","pull-up","dumbbell-curl","ez-bar-triceps-extension","cable-pushdown"].includes(id));
+ var photo=thumbnail?'<div class="exercise-demo"><img src="assets/guide/exercises/'+thumbnail+'.jpg" alt="Положение тела при выполнении: '+esc(ex.n)+'" width="480" height="480"></div>':'';
  var demo=ex.video?'<video muted playsinline loop preload="metadata" poster="assets/guide/exercises/'+id+'.jpg" src="'+esc(ex.video)+'" aria-label="'+esc(ex.n)+'"></video>':
   '<canvas width="360" height="280" role="img" aria-label="Схема движения: '+esc(ex.n)+'"></canvas>';
  return '<article class="exercise-guide exercise-detail"><div class="exercise-detail-tools">'+
   '<button type="button" class="exercise-guide-icon" id="exercise-guide-back" aria-label="К списку упражнений">'+svg("guideBack")+'</button>'+
   '<button type="button" class="exercise-guide-icon" id="exercise-detail-save" aria-label="В избранном" aria-pressed="'+savedExercises.has(ex.n)+'">'+svg("guideSave")+'</button></div>'+
-  (id?'<div class="exercise-demo">'+demo+'<button type="button" class="chip" id="exercise-demo-toggle">Воспроизвести</button></div>':photo)+
+  (showDemo?'<div class="exercise-demo">'+demo+'<button type="button" class="chip" id="exercise-demo-toggle">Воспроизвести</button></div>':photo)+
   '<h1>'+esc(ex.n)+'</h1><p class="mute">'+esc(ex.m)+'</p>'+
   (instruction?'<p>'+esc(instruction[0])+'</p><h2>Как выполнять</h2><ol class="exercise-steps">'+instruction.slice(1).map(function(step){return '<li><span>'+esc(step)+'</span></li>'}).join("")+'</ol>':'')+'</article>';
 }
