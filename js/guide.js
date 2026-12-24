@@ -104,8 +104,10 @@ var muscleGroups=[
 ];
 var guideExercises=Array.from(new Map(Object.values(DAYS).flatMap(function(day){
  return day.ex.map(function(ex){return [ex.n,ex]});
-})).values()).concat(guideExtraExercises, chestExercises, backExercises, legExercises, gluteExercises, shoulderExercises);
+})).values()).concat(guideExtraExercises, chestExercises, backExercises, legExercises, gluteExercises, shoulderExercises, bicepsExercises);
 const exerciseSearchAliases = {
+ "Молоты": "Сгибание рук с гантелями хватом «молот»",
+ "Сгибание рук на нижнем блоке": "Сгибание рук в блоке",
  ...chestSearchAliases,
  "Подъём гантелей через стороны": "Махи гантелями в стороны стоя",
  "Подъём гантелей перед собой": "Махи гантелями перед собой",
@@ -152,9 +154,12 @@ Object.assign(ICON,{
  guideSave:'<path d="M6 3h12v18l-6-5-6 5z"/>',
  guideFilter:'<path d="M3 4h18l-7 8v7l-4 2v-9z"/>'
 });
+function normalizeExerciseSearch(value){
+ return value.toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/[«»"“”]/g,"");
+}
 function exerciseGuideResults(){
  var group=exerciseGuide.group;
- var query=exerciseGuide.query.trim().toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/^предплечье$/,"предплеч");
+ var query=normalizeExerciseSearch(exerciseGuide.query.trim()).replace(/^предплечье$/,"предплеч");
  if((!group || group[0]==="arms") && !query && !exerciseGuide.savedOnly && !exerciseGuide.videoOnly){
   var groups=group ? armGroups : muscleGroups;
   return '<div class="exercise-muscles">'+groups.map(function(item){
@@ -162,11 +167,11 @@ function exerciseGuideResults(){
   }).join("")+'</div>';
  }
  var results=guideExercises.filter(function(ex){
-  var matches=(ex.n+" "+ex.m+" "+(exerciseSearchAliases[ex.n]||"")).toLocaleLowerCase("ru").replace(/ё/g,"е").includes(query);
+  var matches=normalizeExerciseSearch(ex.n+" "+ex.m+" "+(exerciseSearchAliases[ex.n]||"")).includes(query);
   return matches && (!group || group[2].test(ex.m.toLocaleLowerCase("ru"))) &&
    (!exerciseGuide.savedOnly || savedExercises.has(ex.n)) && (!exerciseGuide.videoOnly || ex.video);
  });
- if(group && group[0]==="shoulders"){
+ if(group && (group[0]==="shoulders" || group[0]==="biceps")){
   results.sort(function(a,b){return a.n.localeCompare(b.n,"ru")});
  }
  return results.map(function(ex){
