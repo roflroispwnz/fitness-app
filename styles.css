@@ -282,6 +282,7 @@ th,td{padding:10px 6px;border-bottom:1px solid var(--line)}
 .exercise-guide-search input{background:transparent;border:0;padding:11px 0}
 .exercise-guide-search .i{width:18px;height:18px;flex:none}
 .exercise-muscles{display:grid;gap:10px}
+.muscle-tile[data-muscle="stretching"]{background-position:center top}
 .muscle-tile{min-height:clamp(104px,34vw,146px);display:block;width:100%;border:0;border-radius:11px;padding:16px 20px;text-align:left;background:#082738 linear-gradient(90deg,#082738 6%,#082738a8 39%,transparent 64%);background-size:cover;background-position:center;color:white;font:800 18px/1.2 Manrope,system-ui,sans-serif;cursor:pointer}
 .exercise-guide-row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;margin:0 0 8px;padding:8px 12px 8px 8px;border:1px solid var(--line);border-radius:14px;background:var(--card);font:800 15px/1.3 Manrope,system-ui,sans-serif;color:var(--ink);text-align:left;cursor:pointer}
 .exercise-guide-row::after{content:"›";color:var(--brand);font-size:22px}

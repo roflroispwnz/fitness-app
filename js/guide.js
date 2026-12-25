@@ -100,7 +100,9 @@ var muscleGroups=[
  ["legs","Ноги",/ноги|квадрицепс|бедра/],
  ["glutes","Ягодичные",/ягодицы/],
  ["shoulders","Дельты",/плечи|дельты/],
- ["arms","Руки",/бицепс|трицепс|предплеч/]
+ ["arms","Руки",/бицепс|трицепс|предплеч/],
+ ["abs","Пресс",/пресс|мышцы живота/],
+ ["stretching","Растяжка",/растяж/]
 ];
 var guideExercises=Array.from(new Map(Object.values(DAYS).flatMap(function(day){
  return day.ex.map(function(ex){return [ex.n,ex]});
@@ -173,6 +175,9 @@ function exerciseGuideResults(){
   return matches && (!group || group[2].test(ex.m.toLocaleLowerCase("ru"))) &&
    (!exerciseGuide.savedOnly || savedExercises.has(ex.n)) && (!exerciseGuide.videoOnly || ex.video);
  });
+ if(group && !results.length && !query && !exerciseGuide.savedOnly && !exerciseGuide.videoOnly){
+  return '<p class="mute">В этом разделе пока нет упражнений.</p>';
+ }
  if(group && ["shoulders","biceps","triceps"].includes(group[0])){
   results.sort(function(a,b){return a.n.localeCompare(b.n,"ru")});
  }
