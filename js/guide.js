@@ -106,7 +106,7 @@ var muscleGroups=[
 ];
 var guideExercises=Array.from(new Map(Object.values(DAYS).flatMap(function(day){
  return day.ex.map(function(ex){return [ex.n,ex]});
-})).values()).concat(guideExtraExercises, chestExercises, backExercises, legExercises, gluteExercises, shoulderExercises, bicepsExercises, tricepsExercises, forearmExercises);
+})).values()).concat(guideExtraExercises, chestExercises, backExercises, legExercises, gluteExercises, shoulderExercises, bicepsExercises, tricepsExercises, forearmExercises, absExercises, stretchingExercises);
 const exerciseSearchAliases = {
  "Разгибание рук V-образной рукояткой":"Разгибание рук в блоке с V-рукоятью",
  "Разгибание рук с гантелью из-за головы":"Разгибание рук из-за головы с гантелью стоя",
