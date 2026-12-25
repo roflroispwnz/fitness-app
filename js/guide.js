@@ -161,6 +161,9 @@ Object.assign(ICON,{
 function normalizeExerciseSearch(value){
  return value.toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/[«»"“”]/g,"");
 }
+function exerciseImageUrl(name){
+ return 'assets/guide/exercises/'+name+'.jpg'+(/^(abs|stretch)-/.test(name)?'?v=2':'');
+}
 function exerciseGuideResults(){
  var group=exerciseGuide.group;
  var query=normalizeExerciseSearch(exerciseGuide.query.trim()).replace(/^предплечье$/,"предплеч");
@@ -183,7 +186,7 @@ function exerciseGuideResults(){
  }
  return results.map(function(ex){
   var thumbnail=ex.thumbnail||exerciseThumbnails[ex.n];
-  var preview=thumbnail?'<img class="exercise-guide-thumb" src="assets/guide/exercises/'+thumbnail+'.jpg" alt="" width="64" height="64" loading="lazy">':'<span></span>';
+  var preview=thumbnail?'<img class="exercise-guide-thumb" src="'+exerciseImageUrl(thumbnail)+'" alt="" width="64" height="64" loading="lazy">':'<span></span>';
   return '<button type="button" class="exercise-guide-row" data-guide-exercise="'+guideExercises.indexOf(ex)+'">'+preview+'<span>'+esc(ex.n)+'</span></button>';
  }).join("") || '<p class="mute">Упражнения не найдены.</p>';
 }
@@ -191,7 +194,7 @@ function vExerciseDetail(ex){
  var id=exerciseThumbnails[ex.n], instruction=ex.instructions||exerciseInstructions[id];
  var thumbnail=ex.thumbnail||id;
  var showDemo=id && (ex.video || !["hammer-curl","pull-up","dumbbell-curl","ez-bar-triceps-extension","cable-pushdown"].includes(id));
- var photo=thumbnail?'<div class="exercise-demo"><img src="assets/guide/exercises/'+thumbnail+'.jpg" alt="Положение тела при выполнении: '+esc(ex.n)+'" width="480" height="480"></div>':'';
+ var photo=thumbnail?'<div class="exercise-demo"><img src="'+exerciseImageUrl(thumbnail)+'" alt="Положение тела при выполнении: '+esc(ex.n)+'" width="480" height="480"></div>':'';
  var demo=ex.video?'<video muted playsinline loop preload="metadata" poster="assets/guide/exercises/'+id+'.jpg" src="'+esc(ex.video)+'" aria-label="'+esc(ex.n)+'"></video>':
   '<canvas width="360" height="280" role="img" aria-label="Схема движения: '+esc(ex.n)+'"></canvas>';
  return '<article class="exercise-guide exercise-detail"><div class="exercise-detail-tools">'+
