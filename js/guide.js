@@ -162,7 +162,7 @@ function normalizeExerciseSearch(value){
  return value.toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/[«»"“”]/g,"");
 }
 function exerciseImageUrl(name){
- return 'assets/guide/exercises/'+name+'.jpg'+(/^(abs|stretch)-/.test(name)?'?v=2':'');
+ return 'assets/guide/exercises/'+name+'.jpg?v='+(name==='gl-smith-kick'?7:5);
 }
 function exerciseGuideResults(){
  var group=exerciseGuide.group;
@@ -186,7 +186,7 @@ function exerciseGuideResults(){
  }
  return results.map(function(ex){
   var thumbnail=ex.thumbnail||exerciseThumbnails[ex.n];
-  var preview=thumbnail?'<img class="exercise-guide-thumb" src="'+exerciseImageUrl(thumbnail)+'" alt="" width="64" height="64" loading="lazy">':'<span></span>';
+  var preview=thumbnail?'<span class="exercise-guide-thumb"><img src="'+exerciseImageUrl(thumbnail)+'" alt="" width="64" height="64" loading="lazy"></span>':'<span></span>';
   return '<button type="button" class="exercise-guide-row" data-guide-exercise="'+guideExercises.indexOf(ex)+'">'+preview+'<span>'+esc(ex.n)+'</span></button>';
  }).join("") || '<p class="mute">Упражнения не найдены.</p>';
 }
