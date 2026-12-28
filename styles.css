@@ -510,3 +510,5 @@ h1::after{content:none}
 .chat-send{background:linear-gradient(transparent,var(--bg) 28%)}
 .big{font-size:26px;font-weight:800;line-height:1.2}
 .card.row .big{color:var(--ink);font-size:22px}
+.nutrition-guide-detail .nutrition-guide-notice{padding:12px 14px;border-radius:12px;background:rgba(64,170,170,.12);line-height:1.5}
+.nutrition-guide .exercise-guide-row span,.nutrition-guide-detail h1{hyphens:auto;overflow-wrap:anywhere}

@@ -284,7 +284,7 @@ function bindGuide(){
  document.querySelectorAll("[data-guide]").forEach(function(b){b.onclick=function(){
   guidePage=Number(b.dataset.guide);
   exerciseGuide={group:null,query:"",savedOnly:false,videoOnly:false,exercise:null,scroll:0};
-  Object.assign(nutritionGuide,{item:null,query:"",scroll:0,protein:null,proteinQuery:"",proteinScroll:0});
+  Object.assign(nutritionGuide,{item:null,query:"",scroll:0,product:null,categoryQuery:"",categoryScroll:0});
   foodCategory=null;foodGuideScroll=0;foodProduct=null;foodProductScroll=0;
   render();pageScroller().scrollTo(0,0);
  }});
