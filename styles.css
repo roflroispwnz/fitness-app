@@ -603,3 +603,17 @@ h1::after{content:none}
 .catalog-label summary{cursor:pointer;font-weight:700}
 .catalog-label label{display:grid;min-width:0;gap:4px}
 .catalog-label input{width:100%}
+
+/* История поиска и недавние продукты */
+.food-history,.recent-food{margin-bottom:20px}
+.food-history h2{margin:0}
+.food-queries{display:flex;gap:7px;overflow-x:auto;padding:6px 0}
+.food-queries .chip{font-size:13px;max-width:90%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.recent-food .diary-tabs{margin-bottom:4px}
+.recent-food .food-product-row{min-height:54px}
+.recent-food .food-product-row span{overflow-wrap:anywhere;white-space:normal}
+.recent-food .food-product-row .mute{max-width:110px;text-align:right}
+.catalog-suggestions{margin:-8px 0 10px;color:var(--mute)}
+#catalog-results .food-product-row{content-visibility:auto;contain-intrinsic-size:auto 60px;overflow-wrap:anywhere}
+.food-photo-frame{position:relative;overflow:hidden;background:var(--card)}
+.food-photo-frame img{position:absolute;max-width:none;max-height:none;pointer-events:none}

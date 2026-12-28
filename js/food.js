@@ -250,14 +250,14 @@ function bindFood(){
 
 function bindDiaryMeal(section){
  var m=Number(section.dataset.meal),editor=section.querySelector("[data-food-editor]"),add=section.querySelector("[data-food-add]");
- function edit(index){
-  var plan=foodPlan(),items=plan[m][1],item=items[index];
+ function edit(index,previous){
+  var plan=foodPlan(),items=plan[m][1],item=items[index]||previous;
   add.parentElement.hidden=true;
   editor.innerHTML='<form class="food-form"><label>Название<input name="product" required maxlength="120"></label>'+
    '<label>Порция<input name="portion" required maxlength="50" placeholder="150 г"></label>'+
    '<small class="mute">На всю порцию · БЖУ по желанию</small><div class="diary-fields">'+foodFields([item?.kcal,...(item?.macros||[])],false)+'</div>'+
    '<div class="diary-actions"><button class="btn">Сохранить</button><button type="button" class="chip" data-cancel>Отмена</button>'+
-   (item?'<button type="button" class="diary-link" data-remove>Удалить</button>':'')+'</div></form>';
+   (items[index]?'<button type="button" class="diary-link" data-remove>Удалить</button>':'')+'</div></form>';
   var form=editor.firstElementChild,f=form.elements;
   f.product.value=item?.name||"";
   f.portion.value=item?.portion||"";
@@ -282,13 +282,15 @@ function bindDiaryMeal(section){
    if(!form.reportValidity())return;
    var portion=f.portion.value,values=foodValues(form);
    if(/^\d+(?:[.,]\d+)?$/.test(portion))portion+=" "+foodUnit(foodByName.get(f.product.value)||{});
-   items[index]={name:f.product.value,portion,kcal:values[0],macros:values.slice(1)};
+   items[index]={addedAt:Date.now(),name:f.product.value,portion,kcal:values[0],macros:values.slice(1)};
    commit();
   };
   form.querySelector("[data-cancel]").onclick=()=>{editor.replaceChildren();add.parentElement.hidden=false;add.focus()};
-  if(item)form.querySelector("[data-remove]").onclick=()=>{items.splice(index,1);commit()};
+  if(items[index])form.querySelector("[data-remove]").onclick=()=>{items.splice(index,1);commit()};
  }
  add.onclick=()=>{resetFoodCatalog(m);render();pageScroller().scrollTo(0,0)};
- section.querySelector("[data-manual]").onclick=()=>edit(foodPlan()[m][1].length);
+ var manual=section.querySelector("[data-manual]");
+ manual.onclick=()=>edit(foodPlan()[m][1].length);
+ manual.addEventListener("repeat-food",e=>edit(foodPlan()[m][1].length,e.detail));
  section.querySelectorAll("[data-food-item]").forEach(b=>b.onclick=()=>edit(Number(b.dataset.foodItem)));
 }
