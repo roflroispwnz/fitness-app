@@ -33,13 +33,15 @@ function cal(){
  (calendarExpanded?'<div class="cal-legend mute"><span><i class="cal-dot planned"></i>Запланирована</span><span><i class="cal-dot missed"></i>Пропущена</span><span><i class="cal-dot done"></i>Выполнена</span></div>':'')+'</section>';
 }
 var bodyProfile=load("body-profile",null);
-function recordWeight(value){
- S.weight=value;
- save("weight",value);
- var today=dk(new Date()),last=S.wlog[S.wlog.length-1];
- if(last && last.d===today)last.w=value;
- else S.wlog.push({d:today,w:value});
- save("wlog",S.wlog);
+function recordWeight(value,day=dk(new Date())){
+ var log=weightMeasurements(),entry=log.find(item=>item.d===day);
+ if(entry)entry.w=value;
+ else log.push({d:day,w:value});
+ log.sort((a,b)=>a.d.localeCompare(b.d));
+ S.wlog=log;
+ S.weight=log[log.length-1].w;
+ save("weight",S.weight);
+ save("wlog",log);
 }
 function wheelField(name,label,value,min,max,step=1){
   var rows="";

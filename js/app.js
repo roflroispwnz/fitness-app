@@ -3,7 +3,7 @@ function renderTabs(){
  $("#tabrow").innerHTML=TABS.map(function(t){
   return '<button data-tab="'+t[0]+'"'+(S.tab===t[0]?' aria-current="page"':'')+'>'+svg(t[0])+t[1]+'</button>'}).join("");
  document.querySelectorAll("#tabrow button").forEach(function(b){
-  b.onclick=function(){guidePage=null;S.tab=b.dataset.tab;render();pageScroller().scrollTo(0,0)}});
+  b.onclick=function(){resetFoodCatalog();guidePage=null;S.tab=b.dataset.tab;render();pageScroller().scrollTo(0,0)}});
 }
 
 /* ---------- Роутер ---------- */

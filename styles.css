@@ -512,3 +512,94 @@ h1::after{content:none}
 .card.row .big{color:var(--ink);font-size:22px}
 .nutrition-guide-detail .nutrition-guide-notice{padding:12px 14px;border-radius:12px;background:rgba(64,170,170,.12);line-height:1.5}
 .nutrition-guide .exercise-guide-row span,.nutrition-guide-detail h1{hyphens:auto;overflow-wrap:anywhere}
+
+/* Дневник питания */
+.diary-tabs,.diary-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.diary-link{background:none;border:0;color:var(--brand);font:inherit;font-weight:700;cursor:pointer;padding:6px 0}
+#food-month{color:var(--ink);text-transform:capitalize}
+.diary-calendar.card{padding:10px 14px 14px}
+.diary-calendar .cal-day span{display:flex;gap:2px}
+.diary-calendar .cal-legend{margin-top:12px}
+.diary-total{font-size:clamp(22px,6vw,32px);font-weight:800;line-height:1.3}
+.diary-total small{font-size:15px;color:var(--mute)}
+.diary-ring{flex:none;width:76px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--brand) var(--pct),var(--line) 0)}
+.diary-ring b{display:grid;place-items:center;width:80%;height:80%;border-radius:50%;background:var(--card);font-size:14px}
+.diary-macros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.diary-macros small,.diary-meal small{color:var(--mute);font-size:12px}
+.diary-macros b{display:block;font-size:13px;margin:3px 0}
+.diary-macros progress{display:block;accent-color:var(--brand);width:100%;height:7px}
+.diary-heading{margin:18px 0 10px}
+.diary-heading h2{margin:0}
+.diary-meal.card{padding:14px 16px;margin-bottom:10px;border-radius:22px}
+.diary-meal summary{display:flex;align-items:center;gap:10px;font-weight:800;cursor:pointer}
+.diary-meal summary::-webkit-details-marker{display:none}
+.diary-meal summary svg{width:36px;height:36px;padding:7px;border-radius:13px;stroke:var(--brand);fill:none;stroke-width:1.7;stroke-linecap:round;background:#22d3e018}
+.diary-meal summary small{margin-left:auto;font-weight:600}
+.diary-meal summary:after{content:"›";font-size:22px;color:var(--brand)}
+.diary-meal[open] summary:after{transform:rotate(90deg)}
+.diary-meal .food-edit{width:100%;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.diary-meal .food-edit span{text-align:right;font-size:12px}
+.diary-meal [data-food-add],.diary .food-form,#diary-targets{margin-top:14px}
+#diary-targets summary{font-size:13px;color:var(--brand);cursor:pointer}
+.diary .food-form label{font-size:14px;gap:4px;grid-template-columns:minmax(0,1fr)}
+.diary-fields{margin:8px 0}
+.diary-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.diary [data-remove]{color:var(--bad)}
+.diary [hidden]{display:none}
+.diary-calendar .cal-day[aria-pressed=true] .cal-dot.planned{background:var(--on)}
+.diary-macros progress{appearance:none;border:0;border-radius:6px;overflow:hidden;background:var(--line)}
+.diary-macros progress::-webkit-progress-bar{background:transparent}
+.diary-macros progress::-webkit-progress-value{background:var(--grad);border-radius:6px}
+.diary-macros progress::-moz-progress-bar{background:var(--grad)}
+.diary-tabs .chip{padding:10px 4px;font-size:clamp(12px,3.55vw,15px)}
+.weight-readout{text-align:center}
+.weight-readout b{font-size:22px}
+.weight-readout small{display:block;color:var(--mute)}
+.weight-readout .chip{font-size:22px;padding:3px 14px}
+.weight-readout .chip:disabled{opacity:.3;cursor:default}
+#weight-plot{display:block;width:100%;margin:12px 0;cursor:pointer}
+.weight-stats{display:grid;grid-template-columns:1fr 1fr;color:var(--mute);border-top:1px solid var(--line);padding:14px 0;font-size:14px}
+.weight-stats b{display:block;font-size:21px;color:var(--ink)}
+.weight-stats div+div{border-left:1px solid var(--line);padding-left:18px}
+.weight-stats div+div b,.weight-panel summary{color:var(--brand)}
+.weight-panel>.row{font-size:14px;flex-wrap:wrap}
+.weight-panel progress{width:100%;height:9px;accent-color:var(--brand)}
+.weight-panel summary{margin-top:14px;cursor:pointer;font-weight:700}
+.weight-panel form{display:flex;align-items:end;gap:8px;margin-top:12px}
+.weight-entry .diary-fields{grid-template-columns:1.35fr 1fr}
+.weight-panel label,.weight-entry label{display:grid;gap:6px;min-width:0;color:var(--mute);font-size:14px}
+.weight-panel input,.weight-entry input{width:100%;padding:12px 8px;min-height:48px;color-scheme:dark;font-size:16px}
+.weight-entry .btn{width:100%;margin-top:14px}
+
+/* ИМТ */
+.bmi-card h2{margin:0}
+.bmi-card strong{display:block;font-size:30px;line-height:1.2}
+.bmi-card>.row:first-child{margin-bottom:10px}
+.bmi-info{color:var(--brand);background:#22d3e018;border:1px solid #22d3e04d;border-radius:50%;width:36px;height:36px;cursor:pointer;font:bold 20px Georgia,serif}
+#bmi-help{font-size:14px;line-height:1.5;margin-bottom:16px}
+#bmi-help a{color:var(--brand)}
+.bmi-badge{color:var(--tone);background:color-mix(in srgb,var(--tone) 12%,transparent);padding:7px 12px;border-radius:20px;text-align:center;font-size:13px}
+.bmi-scale{display:flex;position:relative;margin:20px 5px 35px;height:9px}
+.bmi-scale span{position:relative}
+.bmi-scale span:first-child{border-radius:8px 0 0 8px}
+.bmi-scale span:nth-last-child(2){border-radius:0 8px 8px 0}
+.bmi-scale small{position:absolute;top:14px;transform:translateX(-50%);color:var(--mute);font-size:11px}
+.bmi-scale i{position:absolute;top:50%;transform:translate(-50%,-50%);width:9px;height:21px;border-radius:8px;background:var(--ink);border:2px solid var(--card)}
+.bmi-stat{border-top:1px solid var(--line);padding-top:10px;margin-top:10px;font-size:14px;flex-wrap:wrap}
+.bmi-stat span{color:var(--mute)}
+
+/* Справочник продуктов и выбор порции */
+.food-product-row .mute small{display:block;text-align:right;font-size:11px}
+#catalog-portion{padding:14px}
+#catalog-portion label{display:grid;min-width:0;gap:6px;color:var(--mute);font-size:13px}
+#catalog-portion :is(input,select){width:100%;min-width:0;min-height:44px;background:var(--card);border-radius:14px;padding:10px;color:var(--ink);border:1px solid var(--line);font-size:16px;color-scheme:dark}
+#catalog-portion .btn{width:100%;white-space:normal;margin-top:8px}
+#catalog-portion .food-product-macros{padding:14px 0 6px;background:none;border:0;box-shadow:none}
+#catalog-portion dd{font-size:clamp(15px,4.5vw,20px);overflow-wrap:anywhere}
+.catalog-source{font-size:13px;color:var(--brand);overflow-wrap:anywhere}
+.diary-meal>.diary-actions{margin-top:12px}
+.diary-meal>.diary-actions [data-food-add]{margin-top:0}
+.diary-meal>.diary-actions .diary-link{font-size:14px}
+.catalog-label summary{cursor:pointer;font-weight:700}
+.catalog-label label{display:grid;min-width:0;gap:4px}
+.catalog-label input{width:100%}

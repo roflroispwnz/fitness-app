@@ -1,94 +1,6 @@
 /* ---------- Справочник ---------- */
 var guideTitles=["Упражнения","Спортивное питание","Состав и таблица калорийности продуктов","Энциклопедия"];
 var guidePage=null;
-var foodCategories=[
- ["dairy","Молоко, йогурт и творог"],
- ["grains","Крупы, каши, хлопья и чипсы"],
- ["eggs-cheese","Яйца, сыры и плавленые сырки"],
- ["poultry","Птица, фарш и субпродукты"],
- ["produce","Овощи, зелень и оливки"]
-];
-var foodCategory=null, foodGuideScroll=0;
-var foodProduct=null, foodProductScroll=0;
-function foodCategoryImage(category){
- return '<img src="assets/guide/food/'+category[0]+'.jpg" alt="" width="960" height="540">';
-}
-function vDairyList(back){
- return '<section class="nutrition-guide"><header class="exercise-guide-header food-guide-header">'+back+'<h1>'+esc(foodCategory[1])+'</h1></header>'+
-  '<div class="food-product-list">'+dairyProducts.map(function(product,index){
-   return '<button type="button" class="food-product-row" data-food-product="'+index+'"><span>'+esc(product.name)+'</span><span class="mute">'+product.kcal+' ккал</span></button>';
-  }).join("")+'</div></section>';
-}
-function foodProductIndex(title,label,marker){
- var available=typeof marker==="number";
- return '<h2>'+esc(title)+'</h2><div class="food-product-index'+(available?'':' is-unavailable')+'"><i aria-hidden="true"'+
-  (available?' style="--marker:'+marker+'%"':'')+'></i><span>'+esc(label)+'</span></div>';
-}
-function vFoodProduct(back){
- var product=dairyProducts[foodProduct];
- var facts=[product.kcal].concat(product.macros||[]);
- var labels=["Ккал","Белки, г","Жиры, г","Углеводы, г"];
- var summary='<dl class="card food-product-macros">'+labels.map(function(label,index){
-  return '<div><dt>'+label+'</dt><dd>'+(facts[index]?.toLocaleString("ru-RU")??"—")+'</dd></div>';
- }).join("")+'</dl>';
- var nutrients=product.nutrients?'<dl class="food-product-nutrients">'+product.nutrients.map(function(nutrient){
-  return '<div><dt>'+esc(nutrient[0])+'</dt><dd>'+nutrient[1].toLocaleString("ru-RU")+'</dd></div>';
- }).join("")+'</dl>':product.macros?'':'<p class="mute">Калорийность со скриншота. Состав и размер порции не подтверждены.</p>';
- var basis=product.basis||(product.per100g?"100 г":"");
- var density=product.per100g?product.kcal/100:null;
- var densityLabel=density===null?"Нет данных на 100 г":density.toLocaleString("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:2})+" ккал/г";
- var factor=product.inflammatoryFactor;
- var indices=foodProductIndex("Индекс плотности калорий",densityLabel,density===null?null:Math.min(100,density/9*100))+
-  foodProductIndex("Воспалительный фактор",factor?.label??"Нет данных",factor?.marker);
- return '<article class="food-product-detail"><header class="food-guide-header">'+back+'</header>'+
-  '<img class="food-product-photo" src="assets/guide/food/'+(product.photo||"dairy")+'.jpg" alt="" width="800" height="600"><h1>'+esc(product.name)+'</h1>'+
-  '<h2>Пищевая ценность'+(basis?' на '+basis:'')+'</h2>'+summary+nutrients+indices+'</article>';
-}
-function vFoodGuide(){
- var back='<button type="button" class="exercise-guide-icon" id="food-guide-back" aria-label="Назад">'+svg("guideBack")+'</button>';
- if(foodProduct!==null)return vFoodProduct(back);
- if(foodCategory?.[0]==="dairy")return vDairyList(back);
- if(foodCategory)return '<header class="food-guide-header">'+back+'</header><section class="food-guide-tile">'+foodCategoryImage(foodCategory)+'<h1>'+esc(foodCategory[1])+'</h1></section>';
- return '<section class="nutrition-guide"><header class="exercise-guide-header food-guide-header">'+back+'<h1>Таблица калорийности</h1></header><div class="food-guide-list">'+foodCategories.map(function(category){
-  return '<button type="button" class="food-guide-tile" data-food-category="'+category[0]+'">'+foodCategoryImage(category)+'<span>'+esc(category[1])+'</span></button>';
- }).join("")+'</div></section>';
-}
-function bindFoodGuide(){
- $("#food-guide-back").onclick=function(){
-  if(foodProduct!==null){
-   var index=foodProduct;
-   foodProduct=null;render();
-   var row=document.querySelector('[data-food-product="'+index+'"]');
-   if(row)row.focus({preventScroll:true});
-   pageScroller().scrollTo(0,foodProductScroll);
-   return;
-  }
-  var category=foodCategory;
-  if(category)foodCategory=null;
-  else guidePage=null;
-  render();
-  if(category){
-   var tile=document.querySelector('[data-food-category="'+category[0]+'"]');
-   if(tile)tile.focus({preventScroll:true});
-  }
-  pageScroller().scrollTo(0,category?foodGuideScroll:0);
- };
- var products=$(".food-product-list");
- if(products)products.onclick=function(event){
-  var row=event.target.closest("[data-food-product]");
-  if(!row)return;
-  foodProductScroll=pageScroller().scrollTop;
-  foodProduct=Number(row.dataset.foodProduct);
-  render();pageScroller().scrollTo(0,0);
- };
- document.querySelectorAll("[data-food-category]").forEach(function(tile){
-  tile.onclick=function(){
-   foodGuideScroll=pageScroller().scrollTop;
-   foodCategory=foodCategories.find(function(category){return category[0]===tile.dataset.foodCategory});
-   render();pageScroller().scrollTo(0,0);
-  };
- });
-}
 var armGroups=[
  ["biceps","Руки бицепс",/бицепс/],
  ["triceps","Руки трицепс",/трицепс/],
@@ -285,7 +197,7 @@ function bindGuide(){
   guidePage=Number(b.dataset.guide);
   exerciseGuide={group:null,query:"",savedOnly:false,videoOnly:false,exercise:null,scroll:0};
   Object.assign(nutritionGuide,{item:null,query:"",scroll:0,product:null,categoryQuery:"",categoryScroll:0});
-  foodCategory=null;foodGuideScroll=0;foodProduct=null;foodProductScroll=0;
+  resetFoodCatalog();
   render();pageScroller().scrollTo(0,0);
  }});
  if($("#guide-back"))$("#guide-back").onclick=function(){guidePage=null;render();pageScroller().scrollTo(0,0)};
