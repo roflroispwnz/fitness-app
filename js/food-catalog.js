@@ -147,36 +147,11 @@ function foodLabelEditor(p){
   '<form id="catalog-label"><div class="diary-fields">'+foodFields(values,false)+'</div><button class="chip">Сохранить состав</button></form></details>';
 }
 
-// A few sheets have uneven rows or columns. Their measured boundaries are
-// in tile units, so the first and last edges are always 0 and the tile count.
-function photoAxis(index,count,edges){
- const start=edges?.[index]??index;
- const end=edges?.[index+1]??index+1;
- const inset=0.025;
- const scale=100/(end-start-2*inset);
- return {size:count*scale,offset:-(start+inset)*scale};
-}
-const foodPhotos=new Map();
-foodPhotoSheets.forEach(({columns,products,columnsAt,rowsAt},sheet)=>{
- const rows=products.length/columns;
- const horizontal=Array.from({length:columns},(_,i)=>photoAxis(i,columns,columnsAt));
- const vertical=Array.from({length:rows},(_,i)=>photoAxis(i,rows,rowsAt));
- products.forEach((key,i)=>{
-  if(key==null)return;
-  foodPhotos.set(key,{sheet,x:horizontal[i%columns],y:vertical[Math.floor(i/columns)]});
- });
-});
-
 function foodProductPhoto(product){
- const frame=foodPhotos.get(product.id??product.name);
- if(!frame){
-  // The original acidophilus cards have individual full-size photos.
-  if(!product.photo?.startsWith("acidophilus-"))return "";
-  return '<img class="food-product-photo" src="assets/guide/food/'+product.photo+'.jpg" alt="" width="800" height="600">';
- }
- const {sheet,x,y}=frame;
- const style='width:'+x.size+'%;height:'+y.size+'%;left:'+x.offset+'%;top:'+y.offset+'%';
- return '<div class="food-product-photo food-photo-frame"><img src="assets/guide/food/photos/'+sheet+'.webp" alt="" style="'+style+'"></div>';
+ const key=product.id??localFoodPhotos[product.name];
+ if(!key)return "";
+ const path="products/"+key+".webp"+(originalFoodPhotos.has(String(key))?"?v=original":"");
+ return '<img class="food-product-photo" src="assets/guide/food/'+path+'" alt="" width="800" height="600">';
 }
 
 function vFoodProduct(back){
